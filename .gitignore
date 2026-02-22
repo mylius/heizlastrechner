@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.eggs/
+*.egg-info/
+*.egg
+build/
+dist/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Ruff
+.ruff_cache/
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Exports (reports)
+exports/**
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# jj
+.jj/

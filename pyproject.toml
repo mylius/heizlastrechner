@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heizlastrechner"
+version = "0.1.0"
+description = "Heating load calculation (Heizlastberechnung) according to DIN EN 12831 with Markdown report output"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "heizlastrechner" }]
+keywords = ["heizlast", "din en 12831", "heating load", "building"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "pre-commit"]
+pdf = ["markdown", "weasyprint"]
+xlsx = ["openpyxl"]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "pre-commit"]
+
+[project.scripts]
+heizlastrechner = "heizlastrechner.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+extend-select = ["F401", "UP006", "UP007", "UP045"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

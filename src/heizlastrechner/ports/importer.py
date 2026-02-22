@@ -1,0 +1,10 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Protocol
+
+from heizlastrechner.model import Project
+
+
+class ProjectImporter(Protocol):
+    def load(self, path: Path | str) -> Project: ...
