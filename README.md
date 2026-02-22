@@ -40,6 +40,7 @@ uv sync --extra xlsx
 ```bash
 pip install -e .
 pip install -e ".[pdf]"   # optional: PDF export
+pip install -e ".[xlsx]"  # optional: Excel import/export and template
 ```
 
 To run without installing (e.g. in a sandbox), set `PYTHONPATH=src` and run the module:
@@ -100,15 +101,16 @@ Options:
 
 ### Python API
 
+Use **component presets** (e.g. `AwAltbau`, `DfModern`) for U-value, adjacent, f_ix; override with keyword args if needed. Call a preset with orientation and area (or width/length_height); use `openings=[...]` for windows/doors in a wall.
+
 ```python
 from heizlastrechner import (
-    Project, UsageUnit, Room, BuildingComponent,
-    Orientation, ComponentType, AdjacentType,
+    Project, UsageUnit, Room, Orientation,
+    AwAltbau, DfModern,
     CalculationParams,
     run_calculation_and_report,
 )
 
-# Define room and components
 room = Room(
     id="EG-R1",
     name="Wohnraum",
@@ -122,15 +124,7 @@ room = Room(
     q_v_env_min_m3h=72.53,
 )
 room.components = [
-    BuildingComponent(
-        Orientation.W, ComponentType.AW, "",
-        width_m=7.27, length_height_m=3.76,
-        brutto_m2=27.3, abzug_m2=3.4,
-        adjacent=AdjacentType.EXTERNAL,
-        theta_adjacent_c=-10.3, f_ix=1.0,
-        u_value=1.30, delta_u_tb=0.1,
-    ),
-    # ... more components
+    AwAltbau(Orientation.W, width_m=7.27, length_height_m=3.76, openings=[DfModern(3.4)]),
 ]
 
 unit = UsageUnit(number=5, name="Wohneinheit 1")
@@ -141,6 +135,17 @@ project.usage_units.append(unit)
 params = CalculationParams(theta_e_c=-10.3)
 run_calculation_and_report(project, params, "output.md")
 ```
+
+All presets: `list_components()` returns `(component_class, name, component_type)`; see `src/heizlastrechner/components.py`.
+
+### Templates and component presets
+
+- **JSON**: Sample input in `examples/` (e.g. `examples/eg_r1_example.json`).
+- **Excel**: Generate a workbook with sheets Project, Storeys, UsageUnits, Rooms, **Bauteile** (component presets), Orientations, Components. Run:
+  ```bash
+  heizlastrechner --write-xlsx-template Heizlastrechner_Vorlage.xlsx
+  ```
+  The **Bauteile** sheet lists all built-in component presets (name, component_type, u_value, adjacent, etc.). Presets are defined in `src/heizlastrechner/components.py` (`list_components_full()`). In the **Components** sheet you reference a preset by name in the `component_preset` column instead of filling every field.
 
 ### JSON input format
 
@@ -188,6 +193,8 @@ For `heizlastrechner project.json`, the JSON structure is:
   ]
 }
 ```
+
+**Sleek variant (Excel, floor + preset):** Define **Storeys** (floors) and **Rooms** with a `floor` dropdown; then in **Components** add rows with `room_id`, `orientation`, `component_preset` (choose a name from the Bauteile sheet), and `brutto_m2` (and optionally `abzug_m2`). The preset supplies component_type, u_value, adjacent, theta_adjacent_c, f_ix; override with `u_value_override`, `label_override`, etc. if needed.
 
 - **adjacent**: `"e"` (external) or `"ij"` (internal).
 - **orientation**: `N`, `S`, `E`, `W`, `O`, `H`.
